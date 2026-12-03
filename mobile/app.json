@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "VetCare",
+    "slug": "vetcare",
+    "scheme": "vetcare",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "pt.isep.vetcare.projectreact"
+    },
+    "android": {
+      "package": "pt.isep.vetcare.projectreact",
+      "usesCleartextTraffic": true
+    },
+    "plugins": [],
+    "extra": {
+      "description": "A mobile veterinary clinic management application"
+    }
+  }
+}

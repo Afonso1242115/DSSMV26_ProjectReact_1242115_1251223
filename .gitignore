@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+web-build/
+dist/
+coverage/
+.env
+.env.local
+*.sqlite
+*.sqlite-*
+.DS_Store
+Thumbs.db
+mobile/.expo/
+backend/data/*.db
+backend/data/*.sqlite
