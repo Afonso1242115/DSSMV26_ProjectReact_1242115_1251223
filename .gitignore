@@ -4,11 +4,10 @@ web-build/
 dist/
 coverage/
 .env
-.env.local
+.env.*
+!.env.example
 *.sqlite
 *.sqlite-*
 .DS_Store
 Thumbs.db
-mobile/.expo/
-backend/data/*.db
-backend/data/*.sqlite
+*.log

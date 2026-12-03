@@ -5,13 +5,12 @@ export default function App() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.center}>
-        <Text style={styles.title}>VetCare</Text>
+        <Text style={styles.title}>🐾 PetCare</Text>
         <Text style={styles.description}>Veterinary clinic management</Text>
       </View>
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F6FAF8' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
