@@ -20,6 +20,7 @@ export interface AppState {
 export type Action =
   | { type: 'AUTH_READY' }
   | { type: 'LOGIN'; user: Veterinarian }
+  | { type: 'USER_UPDATED'; user: Veterinarian }
   | { type: 'LOGOUT' }
   | { type: 'BUSY'; value: boolean }
   | { type: 'ERROR'; message: string }
@@ -49,6 +50,7 @@ class AppStore {
     switch (action.type) {
       case 'AUTH_READY': this.state = { ...this.state, authReady: true }; break;
       case 'LOGIN': this.state = { ...EMPTY, user: action.user, authReady: true }; break;
+      case 'USER_UPDATED': this.state = { ...this.state, user: action.user }; break;
       case 'LOGOUT': this.state = { ...EMPTY, authReady: true }; break;
       case 'BUSY': this.state = { ...this.state, busy: action.value }; break;
       case 'ERROR': this.state = { ...this.state, error: action.message, notice: '' }; break;
