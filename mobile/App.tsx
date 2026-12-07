@@ -1,12 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { getSupabase, isSupabaseConfigured } from './src/api/supabase';
+import { subscribeClinicChanges } from './src/api/realtime';
 import { actions } from './src/flux/actions';
 import { dispatcher, useAppStore } from './src/flux/store';
 import { colors } from './src/theme';
 import type { Tab } from './src/types';
 import LoginScreen from './src/screens/LoginScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
+import AnimalsScreen from './src/screens/AnimalsScreen';
+import ConsultationsScreen from './src/screens/ConsultationsScreen';
+import TeamScreen from './src/screens/TeamScreen';
+import BreedsScreen from './src/screens/BreedsScreen';
 
 const tabs: { id: Tab; icon: string; label: string }[] = [
   { id: 'dashboard', icon: '🏠', label: 'Início' },
@@ -26,6 +31,10 @@ export default function App() {
     void actions.bootstrap();
     return () => subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (!state.user?.id) return;
+    return subscribeClinicChanges(() => { void actions.refresh(); });
+  }, [state.user?.id]);
   if (!isSupabaseConfigured) return (
     <SafeAreaView style={styles.root}><View style={styles.center}>
       <Text style={styles.brand}>🐾 PetCare</Text>
@@ -54,7 +63,10 @@ export default function App() {
       </Pressable>}
       <View style={styles.main}>
         {active === 'dashboard' && <DashboardScreen navigate={setActive} />}
-        {active !== 'dashboard' && <View style={styles.center}><Text style={styles.messageText}>Ecrã em preparação</Text></View>}
+        {active === 'animals' && <AnimalsScreen />}
+        {active === 'consultations' && <ConsultationsScreen />}
+        {active === 'team' && <TeamScreen />}
+        {active === 'breeds' && <BreedsScreen />}
       </View>
       <View style={styles.tabBar}>
         {tabs.map((tab) => <Pressable accessibilityRole="tab" accessibilityState={{ selected: tab.id === active }}
