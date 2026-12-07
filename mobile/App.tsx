@@ -7,6 +7,7 @@ import { colors } from './src/theme';
 import type { Tab } from './src/types';
 import LoginScreen from './src/screens/LoginScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
+import AnimalsScreen from './src/screens/AnimalsScreen';
 
 const tabs: { id: Tab; icon: string; label: string }[] = [
   { id: 'dashboard', icon: '🏠', label: 'Início' },
@@ -54,7 +55,8 @@ export default function App() {
       </Pressable>}
       <View style={styles.main}>
         {active === 'dashboard' && <DashboardScreen navigate={setActive} />}
-        {active !== 'dashboard' && <View style={styles.center}><Text style={styles.messageText}>Ecrã em preparação</Text></View>}
+        {active === 'animals' && <AnimalsScreen />}
+        {!['dashboard', 'animals'].includes(active) && <View style={styles.center}><Text style={styles.messageText}>Ecrã em preparação</Text></View>}
       </View>
       <View style={styles.tabBar}>
         {tabs.map((tab) => <Pressable accessibilityRole="tab" accessibilityState={{ selected: tab.id === active }}
