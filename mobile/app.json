@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "PetCare",
+    "slug": "petcare",
+    "scheme": "petcare",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": { "supportsTablet": true, "bundleIdentifier": "pt.isep.petcare.projectreact" },
+    "android": { "package": "pt.isep.petcare.projectreact" },
+    "extra": { "description": "Gestão móvel de clínica veterinária" }
+  }
+}
