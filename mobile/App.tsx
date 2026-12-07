@@ -8,7 +8,8 @@ import type { Tab } from './src/types';
 import LoginScreen from './src/screens/LoginScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import AnimalsScreen from './src/screens/AnimalsScreen';
-import ConsultationsScreen from '../../C16 - add animals list search detail history and CRUD forms/C17 - add consultation scheduling status filters and role-aware CRUD/copiar/mobile/src/screens/ConsultationsScreen';
+import ConsultationsScreen from './src/screens/ConsultationsScreen';
+import TeamScreen from '../../C16 - add animals list search detail history and CRUD forms/C18 - implement staff directory self-profile edits and invitations UI/copiar/mobile/src/screens/TeamScreen';
 
 const tabs: { id: Tab; icon: string; label: string }[] = [
   { id: 'dashboard', icon: '🏠', label: 'Início' },
@@ -58,7 +59,8 @@ export default function App() {
         {active === 'dashboard' && <DashboardScreen navigate={setActive} />}
         {active === 'animals' && <AnimalsScreen />}
         {active === 'consultations' && <ConsultationsScreen />}
-        {!['dashboard', 'animals', 'consultations'].includes(active) && <View style={styles.center}><Text style={styles.messageText}>Ecrã em preparação</Text></View>}
+        {active === 'team' && <TeamScreen />}
+        {!['dashboard', 'animals', 'consultations', 'team'].includes(active) && <View style={styles.center}><Text style={styles.messageText}>Ecrã em preparação</Text></View>}
       </View>
       <View style={styles.tabBar}>
         {tabs.map((tab) => <Pressable accessibilityRole="tab" accessibilityState={{ selected: tab.id === active }}
