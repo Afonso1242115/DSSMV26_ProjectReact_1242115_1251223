@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { getSupabase, isSupabaseConfigured } from './src/api/supabase';
+import { subscribeClinicChanges } from './src/api/realtime';
 import { actions } from './src/flux/actions';
 import { dispatcher, useAppStore } from './src/flux/store';
 import { colors } from './src/theme';
@@ -30,6 +31,10 @@ export default function App() {
     void actions.bootstrap();
     return () => subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (!state.user?.id) return;
+    return subscribeClinicChanges(() => { void actions.refresh(); });
+  }, [state.user?.id]);
   if (!isSupabaseConfigured) return (
     <SafeAreaView style={styles.root}><View style={styles.center}>
       <Text style={styles.brand}>🐾 PetCare</Text>
