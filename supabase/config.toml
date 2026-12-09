@@ -1,0 +1,4 @@
+# Endpoint chamado apenas por utilizadores autenticados.
+# Nao desativar a verificacao JWT em funcoes com permissoes administrativas.
+[functions.manage-veterinarian]
+verify_jwt = true
