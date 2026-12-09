@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "verify": "node scripts/verify-structure.mjs"
   }
 }

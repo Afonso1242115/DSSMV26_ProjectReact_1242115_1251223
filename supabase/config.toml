@@ -2,3 +2,4 @@
 # Nao desativar a verificacao JWT em funcoes com permissoes administrativas.
 [functions.manage-veterinarian]
 verify_jwt = true
+entrypoint = './functions/manage-veterinarian/index.js'
