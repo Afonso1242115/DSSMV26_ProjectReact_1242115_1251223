@@ -33,3 +33,8 @@ test('veterinário só edita consultas suas e admin edita todas', () => {
   assert.equal(canEditConsultation(vet2, appointment), false);
   assert.equal(canEditConsultation({ ...vet2, role: 'admin' }, appointment), true);
 });
+
+test('rejeita datas futuras e identificadores inválidos', () => {
+  assert.match(validateAnimal({ ...animal, birthDate: '2099-01-01' }), /futuro/i);
+  assert.match(validateConsultation({ ...appointment, veterinarianId: '------------------------------------' }), /veterinário/i);
+});

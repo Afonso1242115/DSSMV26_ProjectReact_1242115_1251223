@@ -17,7 +17,9 @@ export function validateAnimal(body: AnimalInput): string | null {
 }
 
 export function validateConsultation(body: ConsultationInput): string | null {
-  if (!/^[-0-9a-f]{36}$/i.test(body.veterinarianId)) return 'Escolhe um veterinário válido.';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.veterinarianId)) {
+    return 'Escolhe um veterinário válido.';
+  }
   if (!Number.isSafeInteger(body.animalId) || body.animalId <= 0) return 'Escolhe um animal válido.';
   if (Number.isNaN(new Date(body.scheduledAt).getTime())) return 'Data e hora da consulta inválidas.';
   if (body.reason.trim().length < 2 || body.reason.trim().length > 300) return 'Motivo deve ter entre 2 e 300 caracteres.';

@@ -3,6 +3,22 @@ import { mapVeterinarian } from './mappers';
 import type { DBVeterinarian, InviteInput, ProfileInput, Veterinarian } from '../types';
 
 const FIELDS = 'id,name,email,specialty,role,active,created_at';
+
+async function adminInvoke(body: Record<string, unknown>): Promise<void> {
+  const { data, error } = await getSupabase().functions.invoke('manage-veterinarian', { body });
+  if (error) {
+    let message = 'Falha na operação administrativa. Confirma a Edge Function e a conta admin.';
+    const context = (error as { context?: { json?: () => Promise<unknown> } }).context;
+    if (context?.json) {
+      try {
+        const response = await context.json() as { error?: string };
+        if (response.error) message = response.error;
+      } catch { /* sem corpo JSON de erro */ }
+    }
+    throw new Error(message);
+  }
+  if (!data || data.ok !== true) throw new Error('A função não confirmou a operação.');
+}
 export const teamApi = {
   async list(): Promise<Veterinarian[]> {
     const { data, error } = await getSupabase().from('veterinarians').select(FIELDS).order('name');
@@ -22,16 +38,10 @@ export const teamApi = {
     if (error) throw error;
     if (!data) throw new Error('Perfil não encontrado ou sem permissão.');
   },
-  async invite(body: InviteInput): Promise<void> {
-    const { error } = await getSupabase().functions.invoke('manage-veterinarian', {
-      body: { action: 'invite', ...body },
-    });
-    if (error) throw new Error('Falha no convite. Confirma que a Edge Function foi publicada.');
+  invite(body: InviteInput): Promise<void> {
+    return adminInvoke({ action: 'invite', ...body });
   },
-  async setActive(id: string, active: boolean): Promise<void> {
-    const { error } = await getSupabase().functions.invoke('manage-veterinarian', {
-      body: { action: active ? 'activate' : 'deactivate', veterinarianId: id },
-    });
-    if (error) throw new Error('Não foi possível alterar o estado do veterinário.');
+  setActive(id: string, active: boolean): Promise<void> {
+    return adminInvoke({ action: active ? 'activate' : 'deactivate', veterinarianId: id });
   },
 };
