@@ -5,6 +5,7 @@ import { authApi } from '../api/auth';
 import { fetchBreeds, fetchBreedImage } from '../api/dogs';
 import type { AnimalInput, Consultation, ConsultationInput, Dashboard, InviteInput, ProfileInput, Veterinarian } from '../types';
 import { dispatcher, store } from './store';
+import { validateAnimal, validateConsultation } from '../utils/validation';
 
 function describeError(error: unknown): string {
   if (error instanceof Error) {
@@ -36,6 +37,11 @@ async function refreshData(): Promise<void> {
   });
   const current = store.getSnapshot().user;
   const updated = veterinarians.find((v) => v.id === current?.id);
+  if (current && (!updated || !updated.active)) {
+    await authApi.signOut();
+    dispatcher.dispatch({ type: 'LOGOUT' });
+    throw new Error('A tua conta deixou de estar autorizada. Contacta o administrador.');
+  }
   if (updated) dispatcher.dispatch({ type: 'USER_UPDATED', user: updated });
 }
 async function mutation(job: () => Promise<void>, okMessage: string): Promise<boolean> {
@@ -93,12 +99,20 @@ export const actions = {
     finally { dispatcher.dispatch({ type: 'BUSY', value: false }); }
   },
   saveAnimal(id: number | null, body: AnimalInput) {
-    return mutation(() => id === null ? animalApi.create(body) : animalApi.update(id, body),
+    return mutation(async () => {
+      const error = validateAnimal(body);
+      if (error) throw new Error(error);
+      await (id === null ? animalApi.create(body) : animalApi.update(id, body));
+    },
       id === null ? 'Animal criado com sucesso.' : 'Animal atualizado.');
   },
   deleteAnimal(id: number) { return mutation(() => animalApi.remove(id), 'Animal removido.'); },
   saveConsultation(id: number | null, body: ConsultationInput) {
-    return mutation(() => id === null ? consultationApi.create(body) : consultationApi.update(id, body),
+    return mutation(async () => {
+      const error = validateConsultation(body);
+      if (error) throw new Error(error);
+      await (id === null ? consultationApi.create(body) : consultationApi.update(id, body));
+    },
       id === null ? 'Consulta criada com sucesso.' : 'Consulta atualizada.');
   },
   deleteConsultation(id: number) { return mutation(() => consultationApi.remove(id), 'Consulta removida.'); },

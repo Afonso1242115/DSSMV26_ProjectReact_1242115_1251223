@@ -4,6 +4,7 @@ import { Button, Card, Chip, EmptyState, Field, ScreenHeading, StatusPill, forma
 import { actions } from '../flux/actions';
 import { useAppStore } from '../flux/store';
 import { colors } from '../theme';
+import { canEditConsultation } from '../utils/validation';
 import type { Consultation, ConsultationInput, ConsultationStatus } from '../types';
 
 type Filter = 'all' | ConsultationStatus;
@@ -19,7 +20,7 @@ export default function ConsultationsScreen() {
   const [editing, setEditing] = useState<Consultation | null>(null);
   const [visible, setVisible] = useState(false);
   const filtered = useMemo(() => consultations.filter((item) => filter === 'all' || item.status === filter), [consultations, filter]);
-  const canEdit = (item: Consultation) => user?.role === 'admin' || item.veterinarianId === user?.id;
+  const canEdit = (item: Consultation) => canEditConsultation(user, item);
 
   const remove = (item: Consultation) => Alert.alert('Apagar consulta', `Apagar a consulta de ${item.animalName}?`, [
     { text: 'Cancelar', style: 'cancel' },
