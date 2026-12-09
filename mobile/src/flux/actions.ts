@@ -19,7 +19,7 @@ export function createDashboard(animals: number, veterinarians: Veterinarian[], 
   const today = Date.now();
   const upcoming = consultations.filter((item) =>
     item.status === 'scheduled' && new Date(item.scheduledAt).getTime() >= today
-  ).sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+  ).sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
   return {
     animals, veterinarians: veterinarians.filter((v) => v.active).length,
     consultations: consultations.length,

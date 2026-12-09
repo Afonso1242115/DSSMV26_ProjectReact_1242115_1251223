@@ -26,6 +26,8 @@ revoke all on function public.is_admin() from public;
 grant execute on function public.is_active_vet() to authenticated;
 grant execute on function public.is_admin() to authenticated;
 
+grant usage on schema public to authenticated;
+
 alter table public.veterinarians enable row level security;
 alter table public.animals enable row level security;
 alter table public.consultations enable row level security;
