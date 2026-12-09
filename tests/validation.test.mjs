@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isRealDate, validateAnimal, validateConsultation, canEditConsultation } from '../mobile/src/utils/validation.ts';
+import { isRealDate, validateAnimal, validateConsultation, canEditConsultation } from '../mobile/src/utils/validation.js';
 
 const animal = {
   name: 'Bobi', species: 'dog', breed: 'Beagle', birthDate: '2020-02-29',
