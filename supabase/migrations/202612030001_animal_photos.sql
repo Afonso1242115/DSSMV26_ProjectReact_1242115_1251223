@@ -80,3 +80,30 @@ $$;
 revoke all on function petcare_private.sync_animal_photo() from public;
 create trigger sync_animal_photo after insert or update of photo_path or delete
 on public.animals for each row execute function petcare_private.sync_animal_photo();
+
+-- A app pede ao Storage para apagar apenas os ficheiros desta lista.
+create function public.unused_animal_photos()
+returns setof text language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_active_vet() then raise exception 'É necessária uma conta ativa.'; end if;
+  update petcare_private.photo_uploads set state = 'retired'
+    where state = 'pending' and created_at <= now() - interval '1 hour';
+  delete from petcare_private.photo_uploads p where p.state = 'retired'
+    and not exists (select 1 from storage.objects o where o.bucket_id = 'animal-photos' and o.name = p.path);
+  return query select path from petcare_private.photo_uploads where state = 'retired'
+    order by created_at, path limit 50;
+end;
+$$;
+revoke all on function public.unused_animal_photos() from public;
+grant execute on function public.unused_animal_photos() to authenticated;
+
+create function petcare_private.is_retired_photo(object_name text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from petcare_private.photo_uploads where path = object_name and state = 'retired');
+$$;
+revoke all on function petcare_private.is_retired_photo(text) from public;
+grant execute on function petcare_private.is_retired_photo(text) to authenticated;
+
+create policy "clinic removes retired photos" on storage.objects
+  for delete to authenticated using (bucket_id = 'animal-photos'
+    and (select public.is_active_vet()) and petcare_private.is_retired_photo(name));
