@@ -15,10 +15,18 @@ export const animalApi = {
             throw error;
         return (data ?? []).map(mapAnimal);
     },
-    async create(body) {
-        const { error } = await getSupabase().from('animals').insert(payload(body));
-        if (error)
-            throw error;
+    // A mesma tentativa de criação conserva o identificador até o formulário fechar.
+    async createdWith(requestId) {
+        const { data, error } = await getSupabase().from('animals')
+            .select('id').eq('client_request_id', requestId).maybeSingle();
+        if (error) throw error;
+        return data?.id ?? null;
+    },
+    async create(body, requestId, photoPath = null) {
+        const values = { ...payload(body), photo_path: photoPath, client_request_id: requestId };
+        const { error } = await getSupabase().from('animals').insert(values);
+        if (error?.code === '23505' && requestId && await animalApi.createdWith(requestId)) return;
+        if (error) throw error;
     },
     async update(id, body) {
         const { data, error } = await getSupabase().from('animals')
