@@ -9,6 +9,13 @@
     "newArchEnabled": true,
     "ios": { "supportsTablet": true, "bundleIdentifier": "pt.isep.petcare.projectreact" },
     "android": { "package": "pt.isep.petcare.projectreact" },
+    "plugins": [
+      ["expo-image-picker", {
+        "photosPermission": "Escolhe uma fotografia para a ficha do animal.",
+        "cameraPermission": "Usa a câmara para fotografar o animal.",
+        "microphonePermission": false
+      }]
+    ],
     "extra": { "description": "Gestão móvel de clínica veterinária" }
   }
 }
