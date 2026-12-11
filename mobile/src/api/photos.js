@@ -19,3 +19,12 @@ export async function uploadAnimalPhoto(uri) {
     if (error) throw error;
     return path;
 }
+
+export const PHOTO_URL_SECONDS = 600;
+
+// A base de dados guarda o caminho e a app pede uma ligação temporária.
+export async function signAnimalPhoto(path) {
+    const { data, error } = await getSupabase().storage.from(BUCKET).createSignedUrl(path, PHOTO_URL_SECONDS);
+    if (error) throw error;
+    return data.signedUrl;
+}
