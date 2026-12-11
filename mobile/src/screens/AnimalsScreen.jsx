@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Chip, EmptyState, Field, ScreenHeading, animalEmoji, formatDate } from '../components/ui';
-import { AnimalPhoto } from '../components/AnimalPhoto';
 import { actions } from '../flux/actions';
 import { useAppStore } from '../flux/store';
 import { colors } from '../theme';
@@ -13,17 +12,15 @@ export default function AnimalsScreen() {
     const [search, setSearch] = useState('');
     const [edit, setEdit] = useState(null);
     const [formVisible, setFormVisible] = useState(false);
-    const [detailsId, setDetails] = useState(null);
-    // A ficha acompanha as alterações recebidas pela store.
-    const details = animals.find(animal => animal.id === detailsId);
+    const [details, setDetails] = useState(null);
     const filtered = useMemo(() => animals.filter((animal) => `${animal.name} ${animal.ownerName} ${animal.breed}`.toLowerCase().includes(search.toLowerCase())), [animals, search]);
     const openNew = () => { setEdit(null); setFormVisible(true); };
-    const openEdit = (animal) => { setDetailsId(null); setEdit(animal); setFormVisible(true); };
+    const openEdit = (animal) => { setDetails(null); setEdit(animal); setFormVisible(true); };
     const remove = (animal) => {
         Alert.alert('Apagar animal', `Queres apagar ${animal.name}?`, [
             { text: 'Cancelar', style: 'cancel' },
             { text: 'Apagar', style: 'destructive', onPress: () => { void actions.deleteAnimal(animal.id).then((ok) => { if (ok)
-                    setDetailsId(null); }); } },
+                    setDetails(null); }); } },
         ]);
     };
     return (<View style={{ flex: 1 }}>
@@ -40,15 +37,14 @@ export default function AnimalsScreen() {
                   <Text style={styles.detail}>{animal.breed || (animal.species === 'dog' ? 'Cão' : animal.species === 'cat' ? 'Gato' : 'Outro')}</Text>
                   <Text style={styles.detail}>Dono: {animal.ownerName}</Text>
                 </View>
-                <Button title="Detalhes" small variant="secondary" onPress={() => setDetailsId(animal.id)}/>
+                <Button title="Detalhes" small variant="secondary" onPress={() => setDetails(animal)}/>
               </View>
             </Card>))}
       </ScrollView>
       <AnimalForm visible={formVisible} animal={edit} busy={busy} onClose={() => setFormVisible(false)}/>
-      <Modal visible={!!details} animationType="slide" onRequestClose={() => setDetailsId(null)}>
+      <Modal visible={!!details} animationType="slide" onRequestClose={() => setDetails(null)}>
         {details && (<ScrollView contentContainerStyle={styles.modalContent}>
-            <View style={styles.modalHeading}><Text style={styles.modalTitle}>{animalEmoji(details.species)}  {details.name}</Text><Button title="Fechar" small variant="ghost" onPress={() => setDetailsId(null)}/></View>
-            <AnimalPhoto path={details.photoPath} name={details.name} species={details.species} large />
+            <View style={styles.modalHeading}><Text style={styles.modalTitle}>{animalEmoji(details.species)}  {details.name}</Text><Button title="Fechar" small variant="ghost" onPress={() => setDetails(null)}/></View>
             <Card>
               <Text style={styles.infoLabel}>Espécie / raça</Text><Text style={styles.info}>{details.species} / {details.breed || 'Não indicada'}</Text>
               <Text style={styles.infoLabel}>Nascimento</Text><Text style={styles.info}>{details.birthDate || 'Não indicado'}</Text>
