@@ -29,3 +29,14 @@ async function prepareSelection(result) {
 export async function chooseGalleryPhoto() {
     return prepareSelection(await ImagePicker.launchImageLibraryAsync(options));
 }
+
+// Pede acesso à câmara apenas quando a pessoa toca em Tirar fotografia.
+export async function takeAnimalPhoto() {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+        throw new Error(permission.canAskAgain
+            ? 'Autoriza o acesso à câmara ou escolhe uma fotografia da galeria.'
+            : 'Para usar a câmara, ativa a permissão nas definições do telemóvel.');
+    }
+    return prepareSelection(await ImagePicker.launchCameraAsync(options));
+}
