@@ -30,6 +30,12 @@ export function AnimalPhotoEditor({ animal, name, species, draft, onChange, disa
         <View style={styles.buttons}>
             <Button small title="Tirar fotografia" disabled={disabled} onPress={() => selectPhoto(takeAnimalPhoto)} />
             <Button small variant="secondary" title="Galeria" disabled={disabled} onPress={() => selectPhoto(chooseGalleryPhoto)} />
+            {(draft.uri || (!draft.removed && animal?.photoPath)) &&
+                <Button small variant="ghost" title="Remover fotografia" disabled={disabled}
+                    onPress={() => onChange({ uri: null, removed: Boolean(animal?.photoPath) })} />}
+            {(draft.uri || draft.removed) &&
+                <Button small variant="ghost" title="Desfazer escolha" disabled={disabled}
+                    onPress={() => onChange({ uri: null, removed: false })} />}
         </View>
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
     </View>;
