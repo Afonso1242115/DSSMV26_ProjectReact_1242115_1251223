@@ -34,7 +34,7 @@ export default function AnimalsScreen() {
             <EmptyState emoji="🐾" title="Nenhum animal encontrado" subtitle="Adiciona um animal ou altera a pesquisa."/> :
             filtered.map((animal) => (<Card key={animal.id}>
               <View style={styles.row}>
-                <View style={styles.avatar}><Text style={styles.avatarText}>{animalEmoji(animal.species)}</Text></View>
+                <AnimalPhoto path={animal.photoPath} name={animal.name} species={animal.species} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.name}>{animal.name}</Text>
                   <Text style={styles.detail}>{animal.breed || (animal.species === 'dog' ? 'Cão' : animal.species === 'cat' ? 'Gato' : 'Outro')}</Text>
@@ -117,8 +117,6 @@ function AnimalForm({ visible, animal, busy, onClose }) {
 const styles = StyleSheet.create({
     content: { padding: 17, paddingBottom: 30 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    avatar: { backgroundColor: colors.primarySoft, borderRadius: 15, width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
-    avatarText: { fontSize: 28 },
     name: { fontSize: 16, fontWeight: '800', color: colors.text },
     detail: { color: colors.muted, fontSize: 12, marginTop: 4, lineHeight: 18 },
     modalContent: { padding: 20, paddingTop: 35, paddingBottom: 55, flexGrow: 1, backgroundColor: colors.background },
