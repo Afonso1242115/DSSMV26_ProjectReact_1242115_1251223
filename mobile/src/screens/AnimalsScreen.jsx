@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Chip, EmptyState, Field, ScreenHeading, animalEmoji, formatDate } from '../components/ui';
+import { randomUUID } from 'expo-crypto';
+import { AnimalPhotoEditor } from '../components/AnimalPhotoEditor';
 import { AnimalPhoto } from '../components/AnimalPhoto';
 import { actions } from '../flux/actions';
 import { useAppStore } from '../flux/store';
@@ -44,7 +46,7 @@ export default function AnimalsScreen() {
               </View>
             </Card>))}
       </ScrollView>
-      <AnimalForm visible={formVisible} animal={edit} busy={busy} onClose={() => setFormVisible(false)}/>
+      {formVisible && <AnimalForm animal={edit} busy={busy} onClose={() => setFormVisible(false)}/>}
       <Modal visible={!!details} animationType="slide" onRequestClose={() => setDetailsId(null)}>
         {details && (<ScrollView contentContainerStyle={styles.modalContent}>
             <View style={styles.modalHeading}><Text style={styles.modalTitle}>{animalEmoji(details.species)}  {details.name}</Text><Button title="Fechar" small variant="ghost" onPress={() => setDetailsId(null)}/></View>
@@ -72,18 +74,12 @@ export default function AnimalsScreen() {
       </Modal>
     </View>);
 }
-function AnimalForm({ visible, animal, busy, onClose }) {
-    const [form, setForm] = useState(emptyAnimal);
+function AnimalForm({ animal, busy, onClose }) {
+    const [form, setForm] = useState(() => animal ? { ...animal } : { ...emptyAnimal });
+    const [requestId] = useState(() => animal ? undefined : randomUUID());
+    const [draft, setDraft] = useState({ uri: null, removed: false });
+    const [picking, setPicking] = useState(false);
     const [localError, setLocalError] = useState('');
-    useEffect(() => {
-        if (visible) {
-            setForm(animal ? {
-                name: animal.name, species: animal.species, breed: animal.breed, birthDate: animal.birthDate,
-                ownerName: animal.ownerName, ownerPhone: animal.ownerPhone, notes: animal.notes,
-            } : { ...emptyAnimal });
-            setLocalError('');
-        }
-    }, [visible, animal]);
     const field = (key) => (value) => setForm((before) => ({ ...before, [key]: value }));
     const submit = async () => {
         if (!form.name.trim() || !form.ownerName.trim())
@@ -91,13 +87,17 @@ function AnimalForm({ visible, animal, busy, onClose }) {
         if (form.birthDate && !/^\d{4}-\d{2}-\d{2}$/.test(form.birthDate))
             return setLocalError('Nascimento: usa AAAA-MM-DD');
         setLocalError('');
-        if (await actions.saveAnimal(animal?.id ?? null, form))
+        if (await actions.saveAnimal(animal?.id ?? null, form, {
+            requestId, previousPath: animal?.photoPath ?? null, photoUri: draft.uri, removePhoto: draft.removed
+        }))
             onClose();
     };
-    return (<Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    return (<Modal visible animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
           <View style={styles.modalHeading}><Text style={styles.modalTitle}>{animal ? 'Editar animal' : 'Novo animal'}</Text><Button title="Fechar" small variant="ghost" onPress={onClose}/></View>
+          <AnimalPhotoEditor animal={animal} name={form.name} species={form.species} draft={draft}
+              onChange={setDraft} disabled={busy || picking} onPicking={setPicking} />
           <Field label="Nome *" value={form.name} onChangeText={field('name')} placeholder="Ex: Max"/>
           <Text style={styles.fieldLabel}>Espécie *</Text>
           <View style={styles.chips}>
@@ -109,7 +109,7 @@ function AnimalForm({ visible, animal, busy, onClose }) {
           <Field label="Telefone" value={form.ownerPhone} onChangeText={field('ownerPhone')} keyboardType="phone-pad"/>
           <Field label="Notas" value={form.notes} onChangeText={field('notes')} multiline/>
           {!!localError && <Text style={styles.formError}>{localError}</Text>}
-          <Button title={busy ? 'A guardar...' : 'Guardar animal'} onPress={() => { void submit(); }} disabled={busy}/>
+          <Button title={busy ? 'A guardar...' : 'Guardar animal'} onPress={() => { void submit(); }} disabled={busy || picking}/>
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>);
