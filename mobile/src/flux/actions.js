@@ -1,3 +1,5 @@
+import { persistAnimal } from '../services/saveAnimal';
+import { uploadAnimalPhoto } from '../api/photos';
 import { animalApi } from '../api/animals';
 import { consultationApi } from '../api/consultations';
 import { teamApi } from '../api/team';
@@ -122,12 +124,12 @@ export const actions = {
             dispatcher.dispatch({ type: 'BUSY', value: false });
         }
     },
-    saveAnimal(id, body) {
+    saveAnimal(id, body, options) {
         return mutation(async () => {
             const error = validateAnimal(body);
             if (error)
                 throw new Error(error);
-            await (id === null ? animalApi.create(body) : animalApi.update(id, body));
+            await persistAnimal(animalApi, uploadAnimalPhoto, id, body, options);
         }, id === null ? 'Animal criado com sucesso.' : 'Animal atualizado.');
     },
     deleteAnimal(id) { return mutation(() => animalApi.remove(id), 'Animal removido.'); },
