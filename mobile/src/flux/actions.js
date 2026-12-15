@@ -1,5 +1,5 @@
 import { persistAnimal } from '../services/saveAnimal';
-import { uploadAnimalPhoto } from '../api/photos';
+import { collectUnusedPhotos, uploadAnimalPhoto } from '../api/photos';
 import { animalApi } from '../api/animals';
 import { consultationApi } from '../api/consultations';
 import { teamApi } from '../api/team';
@@ -42,8 +42,10 @@ async function refreshData() {
         dispatcher.dispatch({ type: 'LOGOUT' });
         throw new Error('A tua conta deixou de estar autorizada. Contacta o administrador.');
     }
-    if (updated)
+    if (updated) {
         dispatcher.dispatch({ type: 'USER_UPDATED', user: updated });
+        void collectUnusedPhotos();
+    }
 }
 async function mutation(job, okMessage) {
     dispatcher.dispatch({ type: 'BUSY', value: true });

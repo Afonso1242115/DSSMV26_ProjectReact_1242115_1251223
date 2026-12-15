@@ -28,3 +28,21 @@ export async function signAnimalPhoto(path) {
     if (error) throw error;
     return data.signedUrl;
 }
+
+let cleaning = false;
+
+// As falhas ficam para a próxima sincronização da clínica.
+export async function collectUnusedPhotos() {
+    if (cleaning) return;
+    cleaning = true;
+    try {
+        const supabase = getSupabase();
+        const { data: paths, error } = await supabase.rpc('unused_animal_photos');
+        if (error || !paths?.length) return;
+        await supabase.storage.from(BUCKET).remove(paths);
+    } catch {
+        // A ficha já foi guardada. A próxima sincronização pode repetir a limpeza.
+    } finally {
+        cleaning = false;
+    }
+}
