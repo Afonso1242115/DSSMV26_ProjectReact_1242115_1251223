@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { signAnimalPhoto } from '../api/photos';
+import { PHOTO_URL_SECONDS, signAnimalPhoto } from '../api/photos';
 import { animalEmoji } from './ui';
 import { colors } from '../theme';
 
@@ -11,11 +11,20 @@ export function AnimalPhoto({ path, localUri, name, species, large = false }) {
     useEffect(() => {
         if (!path || localUri) return;
         let active = true;
-        signAnimalPhoto(path).then(
-            uri => { if (active) setRemote({ path, uri }); },
+        let timer;
+        // Renovar antes de a ligação expirar evita falhas numa ficha aberta.
+        function renew() {
+            signAnimalPhoto(path).then(
+            uri => {
+                if (!active) return;
+                setRemote({ path, uri });
+                timer = setTimeout(renew, (PHOTO_URL_SECONDS - 60) * 1000);
+            },
             () => { if (active) setRemote({ path, failed: true }); }
-        );
-        return () => { active = false; };
+            );
+        }
+        renew();
+        return () => { active = false; clearTimeout(timer); };
     }, [path, localUri, attempt]);
 
     const current = remote?.path === path ? remote : null;
