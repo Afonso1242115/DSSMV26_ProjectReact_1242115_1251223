@@ -28,13 +28,21 @@ export const animalApi = {
         if (error?.code === '23505' && requestId && await animalApi.createdWith(requestId)) return;
         if (error) throw error;
     },
-    async update(id, body) {
-        const { data, error } = await getSupabase().from('animals')
-            .update(payload(body)).eq('id', id).select('id').maybeSingle();
+    async update(id, body, photoChange) {
+        const values = payload(body);
+        if (photoChange) values.photo_path = photoChange.next;
+        let query = getSupabase().from('animals').update(values).eq('id', id);
+        // Uma edição só de texto conserva a fotografia que estiver no servidor.
+        if (photoChange) {
+            query = photoChange.previous === null
+                ? query.is('photo_path', null)
+                : query.eq('photo_path', photoChange.previous);
+        }
+        const { data, error } = await query.select('id').maybeSingle();
         if (error)
             throw error;
         if (!data)
-            throw new Error('Animal não encontrado ou sem permissão para editar.');
+            throw new Error('A ficha mudou ou já não está disponível. Fecha e volta a abrir para editar.');
     },
     async remove(id) {
         const { data, error } = await getSupabase().from('animals').delete()
