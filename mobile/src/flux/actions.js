@@ -8,7 +8,8 @@ import { fetchBreeds, fetchBreedImage } from '../api/dogs';
 import { dispatcher, store } from './store';
 import { validateAnimal, validateConsultation } from '../utils/validation';
 function describeError(error) {
-    if (error instanceof Error) {
+    // O Supabase também pode devolver um objeto simples com a mensagem.
+    if (typeof error?.message === 'string') {
         if (error.message.includes('foreign key constraint'))
             return 'Não é possível apagar um registo com consultas associadas.';
         if (error.message.includes('JWT') || error.message.includes('refresh_token'))

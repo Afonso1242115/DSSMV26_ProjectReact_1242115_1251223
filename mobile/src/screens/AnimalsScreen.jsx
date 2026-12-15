@@ -1,11 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Chip, EmptyState, Field, ScreenHeading, animalEmoji, formatDate } from '../components/ui';
 import { randomUUID } from 'expo-crypto';
 import { AnimalPhotoEditor } from '../components/AnimalPhotoEditor';
 import { AnimalPhoto } from '../components/AnimalPhoto';
 import { actions } from '../flux/actions';
-import { useAppStore } from '../flux/store';
+import { store, useAppStore } from '../flux/store';
+import { validateAnimal } from '../utils/validation';
 import { colors } from '../theme';
 const emptyAnimal = {
     name: '', species: 'dog', breed: '', birthDate: '', ownerName: '', ownerPhone: '', notes: '',
@@ -80,24 +81,36 @@ function AnimalForm({ animal, busy, onClose }) {
     const [draft, setDraft] = useState({ uri: null, removed: false });
     const [picking, setPicking] = useState(false);
     const [localError, setLocalError] = useState('');
+    const submitting = useRef(false);
+    const [saving, setSaving] = useState(false);
+    const locked = busy || saving || picking;
+    const close = () => { if (!locked && !submitting.current) onClose(); };
     const field = (key) => (value) => setForm((before) => ({ ...before, [key]: value }));
     const submit = async () => {
-        if (!form.name.trim() || !form.ownerName.trim())
-            return setLocalError('Nome do animal e nome do dono são obrigatórios');
-        if (form.birthDate && !/^\d{4}-\d{2}-\d{2}$/.test(form.birthDate))
-            return setLocalError('Nascimento: usa AAAA-MM-DD');
+        if (locked || submitting.current) return;
+        const problem = validateAnimal(form);
+        if (problem) return setLocalError(problem);
+        submitting.current = true;
+        setSaving(true);
         setLocalError('');
-        if (await actions.saveAnimal(animal?.id ?? null, form, {
-            requestId, previousPath: animal?.photoPath ?? null, photoUri: draft.uri, removePhoto: draft.removed
-        }))
-            onClose();
+        try {
+            const saved = await actions.saveAnimal(animal?.id ?? null, form, {
+                requestId, previousPath: animal?.photoPath ?? null,
+                photoUri: draft.uri, removePhoto: draft.removed
+            });
+            if (saved) onClose();
+            else setLocalError(store.getSnapshot().error || 'Não foi possível guardar a ficha.');
+        } finally {
+            submitting.current = false;
+            setSaving(false);
+        }
     };
-    return (<Modal visible animationType="slide" onRequestClose={onClose}>
+    return (<Modal visible animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
-          <View style={styles.modalHeading}><Text style={styles.modalTitle}>{animal ? 'Editar animal' : 'Novo animal'}</Text><Button title="Fechar" small variant="ghost" onPress={onClose}/></View>
+          <View style={styles.modalHeading}><Text style={styles.modalTitle}>{animal ? 'Editar animal' : 'Novo animal'}</Text><Button title="Fechar" small variant="ghost" onPress={close} disabled={locked}/></View>
           <AnimalPhotoEditor animal={animal} name={form.name} species={form.species} draft={draft}
-              onChange={setDraft} disabled={busy || picking} onPicking={setPicking} />
+              onChange={setDraft} disabled={locked} onPicking={setPicking} />
           <Field label="Nome *" value={form.name} onChangeText={field('name')} placeholder="Ex: Max"/>
           <Text style={styles.fieldLabel}>Espécie *</Text>
           <View style={styles.chips}>
@@ -109,7 +122,7 @@ function AnimalForm({ animal, busy, onClose }) {
           <Field label="Telefone" value={form.ownerPhone} onChangeText={field('ownerPhone')} keyboardType="phone-pad"/>
           <Field label="Notas" value={form.notes} onChangeText={field('notes')} multiline/>
           {!!localError && <Text style={styles.formError}>{localError}</Text>}
-          <Button title={busy ? 'A guardar...' : 'Guardar animal'} onPress={() => { void submit(); }} disabled={busy || picking}/>
+          <Button title={saving ? 'A guardar...' : 'Guardar animal'} onPress={() => { void submit(); }} disabled={locked}/>
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>);
