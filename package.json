@@ -2,8 +2,12 @@
   "name": "petcare-project-qa",
   "version": "1.0.0",
   "private": true,
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1"
+  },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "test:db": "node --test tests/database/*.test.mjs",
     "verify": "node scripts/verify-structure.mjs"
   }
 }
