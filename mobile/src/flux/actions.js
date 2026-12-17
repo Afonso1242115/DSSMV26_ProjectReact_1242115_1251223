@@ -1,5 +1,5 @@
 import { persistAnimal } from '../services/saveAnimal';
-import { uploadAnimalPhoto } from '../api/photos';
+import { collectUnusedPhotos, uploadAnimalPhoto } from '../api/photos';
 import { animalApi } from '../api/animals';
 import { consultationApi } from '../api/consultations';
 import { teamApi } from '../api/team';
@@ -8,7 +8,8 @@ import { fetchBreeds, fetchBreedImage } from '../api/dogs';
 import { dispatcher, store } from './store';
 import { validateAnimal, validateConsultation } from '../utils/validation';
 function describeError(error) {
-    if (error instanceof Error) {
+    // O Supabase também pode devolver um objeto simples com a mensagem.
+    if (typeof error?.message === 'string') {
         if (error.message.includes('foreign key constraint'))
             return 'Não é possível apagar um registo com consultas associadas.';
         if (error.message.includes('JWT') || error.message.includes('refresh_token'))
@@ -42,8 +43,10 @@ async function refreshData() {
         dispatcher.dispatch({ type: 'LOGOUT' });
         throw new Error('A tua conta deixou de estar autorizada. Contacta o administrador.');
     }
-    if (updated)
+    if (updated) {
         dispatcher.dispatch({ type: 'USER_UPDATED', user: updated });
+        void collectUnusedPhotos();
+    }
 }
 async function mutation(job, okMessage) {
     dispatcher.dispatch({ type: 'BUSY', value: true });
