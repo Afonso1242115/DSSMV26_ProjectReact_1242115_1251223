@@ -3,6 +3,7 @@ import { getSupabase } from './supabase';
 export function subscribeClinicChanges(onChange) {
     const supabase = getSupabase();
     let debounce = null;
+    // Agrupa várias notificações próximas num só pedido de atualização.
     const notify = () => {
         if (debounce)
             clearTimeout(debounce);

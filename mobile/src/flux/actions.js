@@ -28,6 +28,7 @@ export function createDashboard(animals, veterinarians, consultations) {
         upcoming: upcoming.slice(0, 5),
     };
 }
+// Lê os dados da clínica e entrega o resultado à store.
 async function refreshData() {
     const [animals, consultations, veterinarians] = await Promise.all([
         animalApi.list(), consultationApi.list(), teamApi.list(),
@@ -48,6 +49,7 @@ async function refreshData() {
         void collectUnusedPhotos();
     }
 }
+// Executa a alteração pedida e atualiza os dados visíveis.
 async function mutation(job, okMessage) {
     dispatcher.dispatch({ type: 'BUSY', value: true });
     dispatcher.dispatch({ type: 'CLEAR_MESSAGES' });
@@ -67,6 +69,7 @@ async function mutation(job, okMessage) {
 }
 export const actions = {
     clearMessages() { dispatcher.dispatch({ type: 'CLEAR_MESSAGES' }); },
+    // Recupera a sessão quando a app abre.
     async bootstrap() {
         try {
             const user = await authApi.restore();
@@ -127,6 +130,7 @@ export const actions = {
             dispatcher.dispatch({ type: 'BUSY', value: false });
         }
     },
+    // Valida o formulário antes de guardar a ficha e a fotografia.
     saveAnimal(id, body, options) {
         return mutation(async () => {
             const error = validateAnimal(body);

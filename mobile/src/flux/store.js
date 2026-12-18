@@ -20,6 +20,7 @@ function getSnapshot() {
     return state;
 }
 
+// Atualiza o estado de acordo com a ação e avisa os ecrãs.
 function reduce(action) {
     switch (action.type) {
         case 'AUTH_READY':
@@ -69,6 +70,7 @@ function reduce(action) {
 dispatcher.register(reduce);
 export const store = { subscribe, getSnapshot };
 
+// Mantém o ecrã sincronizado com o estado da aplicação.
 export function useAppStore() {
     return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
