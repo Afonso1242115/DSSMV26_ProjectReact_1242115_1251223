@@ -55,7 +55,13 @@ async function mutation(job, okMessage) {
     dispatcher.dispatch({ type: 'CLEAR_MESSAGES' });
     try {
         await job();
-        await refreshData();
+        try {
+            await refreshData();
+        } catch (error) {
+            // A escrita já terminou. O botão Atualizar permite repetir apenas a leitura.
+            dispatcher.dispatch({ type: 'NOTICE', message: okMessage + ' Atualiza a lista. ' + describeError(error) });
+            return true;
+        }
         dispatcher.dispatch({ type: 'NOTICE', message: okMessage });
         return true;
     }
