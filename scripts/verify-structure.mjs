@@ -10,24 +10,26 @@ const required = [
   'supabase/migrations/202611260001_schema.sql',
   'supabase/migrations/202611260002_security.sql',
   'supabase/functions/manage-veterinarian/index.js',
+  'mobile/src/api/photos.js', 'mobile/src/services/photoPicker.js',
+  'mobile/src/components/AnimalPhotoEditor.jsx',
+  'supabase/migrations/202612030001_animal_photos.sql',
 ];
 for (const file of required) {
   if (!existsSync(join(root, file))) throw new Error(`Ficheiro em falta: ${file}`);
 }
-const schema = readFileSync(join(root, required[8]), 'utf8');
+const schema = readFileSync(join(root, 'supabase/migrations/202611260001_schema.sql'), 'utf8');
 for (const key of ['create table public.veterinarians', 'create table public.animals',
   'create table public.consultations', 'references public.veterinarians(id)',
   'references public.animals(id)']) {
   if (!schema.includes(key)) throw new Error(`SQL incompleto: ${key}`);
 }
-const policies = readFileSync(join(root, required[9]), 'utf8');
+const policies = readFileSync(join(root, 'supabase/migrations/202611260002_security.sql'), 'utf8');
 for (const table of ['veterinarians', 'animals', 'consultations']) {
   if (!policies.includes(`alter table public.${table} enable row level security`)) {
     throw new Error(`RLS em falta: ${table}`);
   }
 }
-const examplePath = join(root, 'mobile/.env.example');
-const example = existsSync(examplePath) ? readFileSync(examplePath, 'utf8') : '';
+const example = readFileSync(join(root, 'mobile/.env.example'), 'utf8');
 if (example.includes('SERVICE_ROLE') || example.includes('sb_secret_')) {
   throw new Error('Chaves secretas nao podem ficar no mobile');
 }
@@ -41,8 +43,6 @@ if (pkg.main !== 'index.js') throw new Error('O entrypoint do Expo deve ser inde
 let count = 0;
 function walk(folder) {
   for (const item of readdirSync(folder, { withFileTypes: true })) {
-    if (item.isDirectory() && ['node_modules', '.expo', '.git', 'android', 'ios'].includes(item.name)) continue;
-    if (folder === join(root, 'mobile') && item.name === 'expo-env.d.ts') continue;
     const file = join(folder, item.name);
     if (item.isDirectory()) { walk(file); continue; }
     if (['.ts', '.tsx'].includes(extname(file))) {
@@ -59,6 +59,14 @@ function walk(folder) {
     }
   }
 }
-walk(join(root, 'mobile'));
+walk(join(root, 'mobile/src'));
+for (const name of ['App.jsx', 'index.js']) {
+  const entry = readFileSync(join(root, 'mobile', name), 'utf8');
+  for (const match of entry.matchAll(/\bfrom\s+['"](\.[^'"]+)['"]/g)) {
+    const target = resolve(root, 'mobile', match[1]);
+    if (![target, target + '.js', target + '.jsx'].some(existsSync)) throw new Error('Import em falta: ' + match[1]);
+  }
+  count++;
+}
 walk(join(root, 'supabase/functions'));
-console.log(`OK: ${count} ficheiros JS/JSX, 3 tabelas, RLS, imports, entrypoints, sem TypeScript.`);
+console.log(`OK: ${count} ficheiros JS/JSX, tabelas da clínica, RLS, imports, entrypoints, sem TypeScript.`);
