@@ -4,6 +4,7 @@ import { Button, Card, Chip, EmptyState, Field, ScreenHeading } from '../compone
 import { actions } from '../flux/actions';
 import { useAppStore } from '../flux/store';
 import { colors } from '../theme';
+// Carrega a lista de raças e apresenta a imagem da raça escolhida.
 export default function BreedsScreen() {
     const { breeds, selectedBreed, breedImage, breedsLoading } = useAppStore();
     const [search, setSearch] = useState('');

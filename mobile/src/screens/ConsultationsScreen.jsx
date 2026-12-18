@@ -66,6 +66,7 @@ function ConsultationForm({ visible, item, busy, onClose }) {
             setLocalError('');
         }
     }, [visible, item, animals, user]);
+    // Converte a data escrita e envia a consulta para a ação de gravação.
     const submit = async () => {
         const scheduledAt = parseInputDateTime(date);
         if (!animalId)

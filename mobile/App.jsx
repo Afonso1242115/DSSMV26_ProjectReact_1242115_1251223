@@ -11,6 +11,7 @@ import AnimalsScreen from './src/screens/AnimalsScreen';
 import ConsultationsScreen from './src/screens/ConsultationsScreen';
 import TeamScreen from './src/screens/TeamScreen';
 import BreedsScreen from './src/screens/BreedsScreen';
+// Cada separador aponta para um ecrã da aplicação.
 const tabs = [
     { id: 'dashboard', icon: '🏠', label: 'Início' },
     { id: 'animals', icon: '🐾', label: 'Animais' },

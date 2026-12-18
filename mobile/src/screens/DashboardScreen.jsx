@@ -10,6 +10,7 @@ function Metric({ icon, value, label }) {
       <Text style={styles.metricLabel}>{label}</Text>
     </Card>);
 }
+// Mostra o resumo da clínica e as próximas consultas.
 export default function DashboardScreen({ navigate }) {
     const { dashboard, user } = useAppStore();
     return (<ScrollView contentContainerStyle={styles.content}>

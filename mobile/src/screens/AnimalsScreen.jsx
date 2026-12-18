@@ -22,6 +22,7 @@ export default function AnimalsScreen() {
     const filtered = useMemo(() => animals.filter((animal) => `${animal.name} ${animal.ownerName} ${animal.breed}`.toLowerCase().includes(search.toLowerCase())), [animals, search]);
     const openNew = () => { setEdit(null); setFormVisible(true); };
     const openEdit = (animal) => { setDetailsId(null); setEdit(animal); setFormVisible(true); };
+    // Pede confirmação antes de apagar a ficha.
     const remove = (animal) => {
         Alert.alert('Apagar animal', `Queres apagar ${animal.name}?`, [
             { text: 'Cancelar', style: 'cancel' },
@@ -86,6 +87,7 @@ function AnimalForm({ animal, busy, onClose }) {
     const locked = busy || saving || picking;
     const close = () => { if (!locked && !submitting.current) onClose(); };
     const field = (key) => (value) => setForm((before) => ({ ...before, [key]: value }));
+    // Guarda os campos e a escolha da fotografia no mesmo pedido de edição.
     const submit = async () => {
         if (locked || submitting.current) return;
         const problem = validateAnimal(form);

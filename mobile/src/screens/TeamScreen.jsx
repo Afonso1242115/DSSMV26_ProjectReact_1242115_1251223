@@ -55,6 +55,7 @@ function TeamForm({ mode, user, busy, onClose }) {
         setSpecialty(mode === 'profile' ? user?.specialty ?? '' : 'Clínica geral');
         setLocalError('');
     }, [mode, user?.id]);
+    // Escolhe entre atualizar o perfil e convidar um veterinário.
     const submit = async () => {
         if (name.trim().length < 2)
             return setLocalError('O nome deve ter pelo menos dois caracteres.');

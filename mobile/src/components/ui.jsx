@@ -68,6 +68,7 @@ export function inputDateTime(iso) {
     const pad = (number) => String(number).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+// Interpreta a data e a hora do formulário no fuso horário do telemóvel.
 export function parseInputDateTime(value) {
     const match = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})$/.exec(value.trim());
     if (!match)
