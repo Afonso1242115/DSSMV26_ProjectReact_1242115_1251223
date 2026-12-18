@@ -1,6 +1,7 @@
 // Independent public REST API (the optional second API).
 // https://dog.ceo/dog-api/documentation/
 const DOG_API = 'https://dog.ceo/api';
+// Pede os dados da raça à Dog CEO API.
 async function dogRequest(path) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);

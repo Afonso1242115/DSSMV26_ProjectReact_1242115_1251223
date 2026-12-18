@@ -1,5 +1,6 @@
 import { getSupabase } from './supabase';
 import { teamApi } from './team';
+// Confirma que a conta tem um perfil ativo na clínica.
 async function loadApprovedUser(userId) {
     const vet = await teamApi.current(userId);
     if (!vet || !vet.active) {

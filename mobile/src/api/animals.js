@@ -1,6 +1,7 @@
 import { getSupabase } from './supabase';
 import { mapAnimal } from './mappers';
 const FIELDS = 'id,name,species,breed,birth_date,owner_name,owner_phone,notes,created_at,photo_path';
+// Converte os campos do formulário para os nomes das colunas.
 function payload(body) {
     return {
         name: body.name.trim(), species: body.species, breed: body.breed.trim(),
@@ -9,6 +10,7 @@ function payload(body) {
     };
 }
 export const animalApi = {
+    // Lê os animais por nome para a lista e a pesquisa.
     async list() {
         const { data, error } = await getSupabase().from('animals').select(FIELDS).order('name');
         if (error)

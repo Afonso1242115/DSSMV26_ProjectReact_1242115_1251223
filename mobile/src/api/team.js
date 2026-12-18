@@ -1,6 +1,7 @@
 import { getSupabase } from './supabase';
 import { mapVeterinarian } from './mappers';
 const FIELDS = 'id,name,email,specialty,role,active,created_at';
+// Envia os pedidos de gestão da equipa à função do servidor.
 async function adminInvoke(body) {
     const { data, error } = await getSupabase().functions.invoke('manage-veterinarian', { body });
     if (error) {

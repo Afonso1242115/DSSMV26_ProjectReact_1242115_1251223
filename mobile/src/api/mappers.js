@@ -1,3 +1,4 @@
+// Traduz os nomes do PostgreSQL para os que o ecrã usa.
 export function mapAnimal(row) {
     return {
         id: row.id, name: row.name, species: row.species, breed: row.breed,
@@ -12,6 +13,7 @@ export function mapVeterinarian(row) {
         role: row.role, active: row.active, createdAt: row.created_at,
     };
 }
+// Junta os nomes do animal e do veterinário aos dados da consulta.
 export function mapConsultation(row) {
     return {
         id: row.id, veterinarianId: row.veterinarian_id, animalId: row.animal_id,
